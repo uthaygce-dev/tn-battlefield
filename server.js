@@ -10,10 +10,10 @@ const DEFAULT_STATE = {
   politics: {
     label: { en: "TN Politics", ta: "தமிழ்நாடு அரசியல்" },
     contenders: [
-      { id: "vijay", name: { en: "Actor Vijay", ta: "நடிகர் விஜய்" }, sub: { en: "TVK", ta: "த.வெ.க" }, img: "" },
-      { id: "stalin", name: { en: "M.K. Stalin", ta: "மு.க. ஸ்டாலின்" }, sub: { en: "DMK", ta: "தி.மு.க" }, img: "" },
-      { id: "udhayanidhi", name: { en: "Udhayanidhi Stalin", ta: "உதயநிதி ஸ்டாலின்" }, sub: { en: "DMK Youth", ta: "தி.மு.க இளைஞரணி" }, img: "" },
-      { id: "eps", name: { en: "EPS", ta: "எடப்பாடி பழனிசாமி" }, sub: { en: "AIADMK", ta: "அ.தி.மு.க" }, img: "" }
+      { id: "vijay", name: { en: "Actor Vijay", ta: "நடிகர் விஜய்" }, sub: { en: "TVK", ta: "த.வெ.க" }, img: "/images/vijay.jpg" },
+      { id: "stalin", name: { en: "M.K. Stalin", ta: "மு.க. ஸ்டாலின்" }, sub: { en: "DMK", ta: "தி.மு.க" }, img: "/images/m.k.stalin.jpg" },
+      { id: "udhayanidhi", name: { en: "Udhayanidhi Stalin", ta: "உதயநிதி ஸ்டாலின்" }, sub: { en: "DMK Youth", ta: "தி.மு.க இளைஞரணி" }, img: "/images/udayanidhi.jpg" },
+      { id: "eps", name: { en: "EPS", ta: "எடப்பாடி பழனிசாமி" }, sub: { en: "AIADMK", ta: "அ.தி.மு.க" }, img: "/images/eps.jpg" }
     ],
     questions: [
       {
@@ -59,7 +59,7 @@ const DEFAULT_STATE = {
     contenders: [
       { id: "rajini", name: { en: "Rajinikanth", ta: "ரஜினிகாந்த்" }, sub: { en: "Superstar", ta: "சூப்பர் ஸ்டார்" }, img: "" },
       { id: "kamal", name: { en: "Kamal Haasan", ta: "கமல்ஹாசன்" }, sub: { en: "Ulaganayagan", ta: "உலகநாயகன்" }, img: "" },
-      { id: "vijay_c", name: { en: "Thalapathy Vijay", ta: "தளபதி விஜய்" }, sub: { en: "Box Office", ta: "பாக்ஸ் ஆபீஸ்" }, img: "" },
+      { id: "vijay_c", name: { en: "Thalapathy Vijay", ta: "தளபதி விஜய்" }, sub: { en: "Box Office", ta: "பாக்ஸ் ஆபீஸ்" }, img: "/images/vijay.jpg" },
       { id: "ajith", name: { en: "Ajith Kumar", ta: "அஜித் குமார்" }, sub: { en: "AK", ta: "ஏ.கே" }, img: "" }
     ],
     questions: [

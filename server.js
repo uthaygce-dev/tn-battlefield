@@ -1,0 +1,161 @@
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, "votes.json");
+const HTML_FILE = path.join(__dirname, "index.html");
+
+const DEFAULT_STATE = {
+  politics: {
+    label: { en: "TN Politics", ta: "தமிழ்நாடு அரசியல்" },
+    contenders: [
+      { id: "vijay", name: { en: "Actor Vijay", ta: "நடிகர் விஜய்" }, sub: { en: "TVK", ta: "த.வெ.க" }, img: "" },
+      { id: "stalin", name: { en: "M.K. Stalin", ta: "மு.க. ஸ்டாலின்" }, sub: { en: "DMK", ta: "தி.மு.க" }, img: "" },
+      { id: "udhayanidhi", name: { en: "Udhayanidhi Stalin", ta: "உதயநிதி ஸ்டாலின்" }, sub: { en: "DMK Youth", ta: "தி.மு.க இளைஞரணி" }, img: "" },
+      { id: "eps", name: { en: "EPS", ta: "எடப்பாடி பழனிசாமி" }, sub: { en: "AIADMK", ta: "அ.தி.மு.க" }, img: "" }
+    ],
+    questions: [
+      {
+        id: "pol_q1",
+        tag: { en: "Daily Battlefield #1", ta: "தினசரி போர்க்களம் #1" },
+        title: {
+          en: "Who commands the strongest youth & first-time voter energy right now?",
+          ta: "இளைஞர்கள் மற்றும் முதல் தலைமுறை வாக்காளர்களின் ஆதரவு யாருக்கு அதிகம்?"
+        },
+        votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+      },
+      {
+        id: "pol_q2",
+        tag: { en: "Daily Battlefield #2", ta: "தினசரி போர்க்களம் #2" },
+        title: {
+          en: "Who handles high-pressure crisis governance & administration best?",
+          ta: "நெருக்கடியான சூழலில் நிர்வாகத்தை யார் சிறப்பாகக் கையாள்வார்?"
+        },
+        votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+      },
+      {
+        id: "pol_q3",
+        tag: { en: "Daily Battlefield #3", ta: "தினசரி போர்க்களம் #3" },
+        title: {
+          en: "Who would win a 1-on-1 live unscripted public debate?",
+          ta: "நேரடி பொது விவாதத்தில் யார் வெற்றி பெறுவார்?"
+        },
+        votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+      }
+    ]
+  },
+  cinema: {
+    label: { en: "TN Cinema", ta: "தமிழ் சினிமா" },
+    contenders: [
+      { id: "rajini", name: { en: "Rajinikanth", ta: "ரஜினிகாந்த்" }, sub: { en: "Superstar", ta: "சூப்பர் ஸ்டார்" }, img: "" },
+      { id: "kamal", name: { en: "Kamal Haasan", ta: "கமல்ஹாசன்" }, sub: { en: "Ulaganayagan", ta: "உலகநாயகன்" }, img: "" },
+      { id: "vijay_c", name: { en: "Thalapathy Vijay", ta: "தளபதி விஜய்" }, sub: { en: "Box Office", ta: "பாக்ஸ் ஆபீஸ்" }, img: "" },
+      { id: "ajith", name: { en: "Ajith Kumar", ta: "அஜித் குமார்" }, sub: { en: "AK", ta: "ஏ.கே" }, img: "" }
+    ],
+    questions: [
+      {
+        id: "cin_q1",
+        tag: { en: "Daily Battlefield #1", ta: "தினசரி போர்க்களம் #1" },
+        title: {
+          en: "Whose First-Day First-Show (FDFS) theatre atmosphere is unmatched?",
+          ta: "முதல் நாள் முதல் காட்சி (FDFS) திரையரங்க கொண்டாட்டம் யாருக்கு நிகரற்றது?"
+        },
+        votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+      },
+      {
+        id: "cin_q2",
+        tag: { en: "Daily Battlefield #2", ta: "தினசரி போர்க்களம் #2" },
+        title: {
+          en: "Who has the most iconic screen presence & mass dialogue delivery?",
+          ta: "திரையில் மாஸ் வசன உச்சரிப்பும் கம்பீரமும் யாருக்கு அதிகம்?"
+        },
+        votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+      },
+      {
+        id: "cin_q3",
+        tag: { en: "Daily Battlefield #3", ta: "தினசரி போர்க்களம் #3" },
+        title: {
+          en: "Who takes the boldest acting & filmmaking risks?",
+          ta: "நடிப்பிலும் கதைத் தேர்விலும் மிகத் துணிச்சலான முயற்சிகள் எடுப்பவர் யார்?"
+        },
+        votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+      }
+    ]
+  }
+};
+
+function loadState() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState(state) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
+}
+
+let state = loadState();
+
+const server = http.createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  if (req.method === "GET" && req.url === "/api/state") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify(state));
+  }
+
+  if (req.method === "POST" && req.url === "/api/vote") {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      try {
+        const { category, questionId, contenderId, prevContenderId } = JSON.parse(body);
+        const cat = state[category];
+        const q = cat?.questions.find((x) => x.id === questionId);
+        if (!q) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          return res.end(JSON.stringify({ error: "Invalid question" }));
+        }
+
+        if (prevContenderId && prevContenderId !== contenderId) {
+          q.votes[prevContenderId] = Math.max(0, (q.votes[prevContenderId] || 0) - 1);
+        }
+        if (prevContenderId !== contenderId) {
+          q.votes[contenderId] = (q.votes[contenderId] || 0) + 1;
+        }
+
+        saveState(state);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify(state));
+      } catch (e) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ error: "Bad request" }));
+      }
+    });
+    return;
+  }
+
+  if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
+    const html = fs.readFileSync(HTML_FILE, "utf8");
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(html);
+  }
+
+  res.writeHead(404);
+  res.end("Not found");
+});
+
+server.listen(PORT, () => {
+  console.log(`TN Battlefield server running at http://localhost:${PORT}`);
+});

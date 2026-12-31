@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TN Battlefield — Daily G.O.A.T. Voting</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121620;
+      --surface-2: #1a202e;
+      --border: #252e42;
+      --text: #f3f5f8;
+      --muted: #94a0b8;
+      --accent: #f5b942;
+      --accent-dim: rgba(245, 185, 66, 0.14);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 12px 40px;
+      line-height: 1.45;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #111;
+    }
+
+    .fan-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .fan-pill span.badge-rank { color: var(--accent); }
+
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+
+    .question-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { border-color: var(--accent); }
+
+    .battle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .q-status { font-size: 12px; color: var(--muted); }
+
+    .q-title {
+      font-size: clamp(18px, 3.2vw, 23px);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .contenders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .contender {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .contender:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .contender.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(245, 185, 66, 0.14), var(--surface-2));
+    }
+
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+
+    .contender.selected .avatar { border-color: var(--accent); }
+
+    .c-name {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .c-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .c-bar-wrap {
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .c-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .c-pct {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+
+    .locked-note {
+      text-align: center;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 16px;
+    }
+
+    .leader-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.14), var(--surface-2));
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+
+    .leader-banner strong { color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .legal-footer {
+      margin-top: 24px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .legal-footer strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1 id="appTitle">⚔️ TN Battlefield</h1>
+        <p id="appSubtitle">Daily algorithm questions • 1 vote per question • Results unlock after voting</p>
+      </div>
+      <div class="header-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="langEn">EN</button>
+          <button class="lang-btn" id="langTa">தமிழ்</button>
+        </div>
+        <div class="fan-pill">
+          <span>🔥 <span id="votesLabel">Votes</span>: <strong id="votesCastCount">0</strong></span>
+          <span>•</span>
+          <span class="badge-rank" id="fanRank">Newcomer</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="top-controls">
+      <div class="tabs" id="tabs"></div>
+      <div class="question-nav">
+        <button class="nav-btn" id="prevQ">← Prev</button>
+        <span id="qCounter">1 / 3</span>
+        <button class="nav-btn" id="nextQ">Next →</button>
+      </div>
+    </div>
+
+    <div id="battleContainer"></div>
+    <div class="legal-footer" id="legalFooter"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function avatarUrl(name) {
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1a202e&color=f5b942&bold=true&size=128`;
+    }
+
+    const UI_TEXT = {
+      en: {
+        title: "⚔️ TN Battlefield",
+        subtitle: "Daily algorithm questions • 1 vote per question • Results unlock after voting",
+        votes: "Votes",
+        prev: "← Prev",
+        next: "Next →",
+        tapToVote: "Tap to Vote",
+        voteToReveal: "🔒 Vote to reveal live leader",
+        totalVotes: (n) => `✅ ${n} total votes`,
+        lockedNote: "Cast your 1 vote above to unlock the live standings & current leader.",
+        currentLeader: "👑 Current Leader",
+        copyVerdict: "Copy Verdict",
+        alreadyVoted: "You already voted for this pick!",
+        switchedVote: "Switched your vote!",
+        voteLocked: "Vote locked in! Results unlocked.",
+        verdictCopied: "Verdict copied!",
+        ranks: ["Newcomer", "🔥 Active Voter", "⚔️ Battlefield Regular", "👑 G.O.A.T. Strategist"],
+        legalTitle: "⚖️ Disclaimer & Legal Notice:",
+        legalBody: "This is an unofficial, entertainment-only community opinion poll. It is not affiliated with, endorsed by, or connected to any political party, government body, Election Commission, or public figure. Results reflect only participating visitors' opinions, not scientific polling. No personal data is collected."
+      },
+      ta: {
+        title: "⚔️ தமிழ்நாடு போர்க்களம்",
+        subtitle: "தினசரி கேள்விகள் • ஒரு கேள்விக்கு 1 வாக்கு • வாக்களித்த பின் முடிவுகள் தெரியும்",
+        votes: "வாக்குகள்",
+        prev: "← முந்தைய",
+        next: "அடுத்த →",
+        tapToVote: "வாக்களிக்க தட்டவும்",
+        voteToReveal: "🔒 முன்னணியைப் பார்க்க வாக்களிக்கவும்",
+        totalVotes: (n) => `✅ மொத்த வாக்குகள்: ${n}`,
+        lockedNote: "நேரடி நிலவரம் மற்றும் முன்னணி தலைவரைக் காண உங்கள் 1 வாக்கைச் செலுத்துங்கள்.",
+        currentLeader: "👑 தற்போதைய முன்னணி",
+        copyVerdict: "முடிவை நகலெடு",
+        alreadyVoted: "நீங்கள் ஏற்கனவே இவருக்கு வாக்களித்துவிட்டீர்கள்!",
+        switchedVote: "உங்கள் வாக்கு மாற்றப்பட்டது!",
+        voteLocked: "வாக்கு பதிவானது! முடிவுகள் திறக்கப்பட்டன.",
+        verdictCopied: "முடிவு நகலெடுக்கப்பட்டது!",
+        ranks: ["புதியவர்", "🔥 தீவிர வாக்காளர்", "⚔️ போர்க்கள வீரர்", "👑 G.O.A.T. நிபுணர்"],
+        legalTitle: "⚖️ சட்ட அறிவிப்பு & பொறுப்புத் துறப்பு:",
+        legalBody: "இது ஒரு அதிகாரப்பூர்வமற்ற, பொழுதுபோக்கு மற்றும் பொதுக் கருத்துக் கணிப்பு மட்டுமே. இது எந்த அரசியல் கட்சி, அரசு அமைப்பு, தேர்தல் ஆணையம் அல்லது பொது நபருடன் தொடர்புடையது அல்ல. முடிவுகள் பங்கேற்பாளர்களின் கருத்துக்களை மட்டுமே பிரதிபலிக்கின்றன. தனிப்பட்ட தரவுகள் எதுவும் சேகரிக்கப்படுவதில்லை."
+      }
+    };
+
+    const CATEGORIES = {
+      politics: {
+        label: { en: "TN Politics", ta: "தமிழ்நாடு அரசியல்" },
+        contenders: [
+          { id: "vijay", name: { en: "Actor Vijay", ta: "நடிகர் விஜய்" }, sub: { en: "TVK", ta: "த.வெ.க" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Vijay_at_the_Nadigar_Sangam_Protest.jpg/220px-Vijay_at_the_Nadigar_Sangam_Protest.jpg" },
+          { id: "stalin", name: { en: "M.K. Stalin", ta: "மு.க. ஸ்டாலின்" }, sub: { en: "DMK", ta: "தி.மு.க" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/M._K._Stalin_in_2021.jpg/220px-M._K._Stalin_in_2021.jpg" },
+          { id: "udhayanidhi", name: { en: "Udhayanidhi Stalin", ta: "உதயநிதி ஸ்டாலின்" }, sub: { en: "DMK Youth", ta: "தி.மு.க இளைஞரணி" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Udhayanidhi_Stalin_2023.jpg/220px-Udhayanidhi_Stalin_2023.jpg" },
+          { id: "eps", name: { en: "EPS", ta: "எடப்பாடி பழனிசாமி" }, sub: { en: "AIADMK", ta: "அ.தி.மு.க" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Edappadi_K._Palaniswami.jpg/220px-Edappadi_K._Palaniswami.jpg" }
+        ],
+        questions: [
+          {
+            id: "pol_q1",
+            tag: { en: "Daily Battlefield #1", ta: "தினசரி போர்க்களம் #1" },
+            title: {
+              en: "Who commands the strongest youth & first-time voter energy right now?",
+              ta: "இளைஞர்கள் மற்றும் முதல் தலைமுறை வாக்காளர்களின் ஆதரவு யாருக்கு அதிகம்?"
+            },
+            votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+          },
+          {
+            id: "pol_q2",
+            tag: { en: "Daily Battlefield #2", ta: "தினசரி போர்க்களம் #2" },
+            title: {
+              en: "Who handles high-pressure crisis governance & administration best?",
+              ta: "நெருக்கடியான சூழலில் நிர்வாகத்தை யார் சிறப்பாகக் கையாள்வார்?"
+            },
+            votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+          },
+          {
+            id: "pol_q3",
+            tag: { en: "Daily Battlefield #3", ta: "தினசரி போர்க்களம் #3" },
+            title: {
+              en: "Who would win a 1-on-1 live unscripted public debate?",
+              ta: "நேரடி பொது விவாதத்தில் யார் வெற்றி பெறுவார்?"
+            },
+            votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+          }
+        ]
+      },
+      cinema: {
+        label: { en: "TN Cinema", ta: "தமிழ் சினிமா" },
+        contenders: [
+          { id: "rajini", name: { en: "Rajinikanth", ta: "ரஜினிகாந்த்" }, sub: { en: "Superstar", ta: "சூப்பர் ஸ்டார்" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Rajinikanth_at_the_launch_of_the_book_%E2%80%98The_Name_is_Rajinikanth%E2%80%99.jpg/220px-Rajinikanth_at_the_launch_of_the_book_%E2%80%98The_Name_is_Rajinikanth%E2%80%99.jpg" },
+          { id: "kamal", name: { en: "Kamal Haasan", ta: "கமல்ஹாசன்" }, sub: { en: "Ulaganayagan", ta: "உலகநாயகன்" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Kamal_Haasan_at_the_60th_Filmfare_Awards_South.jpg/220px-Kamal_Haasan_at_the_60th_Filmfare_Awards_South.jpg" },
+          { id: "vijay_c", name: { en: "Thalapathy Vijay", ta: "தளபதி விஜய்" }, sub: { en: "Box Office", ta: "பாக்ஸ் ஆபீஸ்" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Vijay_at_the_Nadigar_Sangam_Protest.jpg/220px-Vijay_at_the_Nadigar_Sangam_Protest.jpg" },
+          { id: "ajith", name: { en: "Ajith Kumar", ta: "அஜித் குமார்" }, sub: { en: "AK", ta: "ஏ.கே" }, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Ajith_Kumar_at_the_60th_Filmfare_Awards_South.jpg/220px-Ajith_Kumar_at_the_60th_Filmfare_Awards_South.jpg" }
+        ],
+        questions: [
+          {
+            id: "cin_q1",
+            tag: { en: "Daily Battlefield #1", ta: "தினசரி போர்க்களம் #1" },
+            title: {
+              en: "Whose First-Day First-Show (FDFS) theatre atmosphere is unmatched?",
+              ta: "முதல் நாள் முதல் காட்சி (FDFS) திரையரங்க கொண்டாட்டம் யாருக்கு நிகரற்றது?"
+            },
+            votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+          },
+          {
+            id: "cin_q2",
+            tag: { en: "Daily Battlefield #2", ta: "தினசரி போர்க்களம் #2" },
+            title: {
+              en: "Who has the most iconic screen presence & mass dialogue delivery?",
+              ta: "திரையில் மாஸ் வசன உச்சரிப்பும் கம்பீரமும் யாருக்கு அதிகம்?"
+            },
+            votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+          },
+          {
+            id: "cin_q3",
+            tag: { en: "Daily Battlefield #3", ta: "தினசரி போர்க்களம் #3" },
+            title: {
+              en: "Who takes the boldest acting & filmmaking risks?",
+              ta: "நடிப்பிலும் கதைத் தேர்விலும் மிகத் துணிச்சலான முயற்சிகள் எடுப்பவர் யார்?"
+            },
+            votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "tn_battlefield_v2";
+    const VOTED_KEY = "tn_battlefield_voted_v2";
+
+    function loadJSON(key) {
+      try {
+        const val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : null;
+      } catch (e) { return null; }
+    }
+
+    function saveJSON(key, data) {
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    }
+
+    let state = loadJSON(STORAGE_KEY) || JSON.parse(JSON.stringify(CATEGORIES));
+    let userVotes = loadJSON(VOTED_KEY) || {};
+    let activeCat = "politics";
+    let qIndex = 0;
+    let lang = "en";
+
+    const tabsEl = document.getElementById("tabs");
+    const battleContainer = document.getElementById("battleContainer");
+    const qCounter = document.getElementById("qCounter");
+    const votesCastCount = document.getElementById("votesCastCount");
+    const fanRank = document.getElementById("fanRank");
+    const toastEl = document.getElementById("toast");
+    const langEnBtn = document.getElementById("langEn");
+    const langTaBtn = document.getElementById("langTa");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function updateHeader() {
+      const t = UI_TEXT[lang];
+      document.getElementById("appTitle").textContent = t.title;
+      document.getElementById("appSubtitle").textContent = t.subtitle;
+      document.getElementById("votesLabel").textContent = t.votes;
+      document.getElementById("prevQ").textContent = t.prev;
+      document.getElementById("nextQ").textContent = t.next;
+
+      const count = Object.keys(userVotes).length;
+      votesCastCount.textContent = count;
+      if (count >= 5) fanRank.textContent = t.ranks[3];
+      else if (count >= 3) fanRank.textContent = t.ranks[2];
+      else if (count >= 1) fanRank.textContent = t.ranks[1];
+      else fanRank.textContent = t.ranks[0];
+
+      document.getElementById("legalFooter").innerHTML = `<strong>${t.legalTitle}</strong> ${t.legalBody}`;
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      Object.keys(state).forEach((catKey) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (catKey === activeCat ? " active" : "");
+        btn.textContent = state[catKey].label[lang];
+        btn.onclick = () => {
+          activeCat = catKey;
+          qIndex = 0;
+          render();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    async function castVote(qId, cId) {
+      const t = UI_TEXT[lang];
+      const q = state[activeCat].questions.find((x) => x.id === qId);
+      if (!q) return;
+
+      const prev = userVotes[qId];
+      if (prev === cId) {
+        showToast(t.alreadyVoted);
+        return;
+      }
+
+      if (prev) {
+        q.votes[prev] = Math.max(0, (q.votes[prev] || 0) - 1);
+        showToast(t.switchedVote);
+      } else {
+        showToast(t.voteLocked);
+      }
+
+      q.votes[cId] = (q.votes[cId] || 0) + 1;
+      userVotes[qId] = cId;
+
+      saveJSON(STORAGE_KEY, state);
+      saveJSON(VOTED_KEY, userVotes);
+      render();
+
+      try {
+        const res = await fetch("/api/vote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category: activeCat,
+            questionId: qId,
+            contenderId: cId,
+            prevContenderId: prev || null
+          })
+        });
+        if (res.ok) {
+          state = await res.json();
+          saveJSON(STORAGE_KEY, state);
+          render();
+        }
+      } catch (e) {}
+    }
+
+    function renderBattle() {
+      const t = UI_TEXT[lang];
+      const catData = state[activeCat];
+      const q = catData.questions[qIndex];
+      const myPick = userVotes[q.id];
+      const hasVoted = !!myPick;
+
+      qCounter.textContent = `${qIndex + 1} / ${catData.questions.length}`;
+
+      const totalVotes = Object.values(q.votes).reduce((a, b) => a + b, 0);
+      let leader = null;
+      let maxV = -1;
+      catData.contenders.forEach((c) => {
+        const v = q.votes[c.id] || 0;
+        if (v > maxV) {
+          maxV = v;
+          leader = c;
+        }
+      });
+
+      const card = document.createElement("div");
+      card.className = "battle-card";
+      card.innerHTML = `
+        <div class="q-meta">
+          <span class="q-tag">${q.tag[lang]}</span>
+          <span class="q-status">${hasVoted ? t.totalVotes(totalVotes) : t.voteToReveal}</span>
+        </div>
+        <div class="q-title">${q.title[lang]}</div>
+        <div class="contenders-grid" id="grid"></div>
+        ${
+          hasVoted && leader
+            ? `<div class="leader-banner">
+                <div>${t.currentLeader}: <strong>${leader.name[lang]}</strong> (${Math.round(((q.votes[leader.id] || 0) / Math.max(totalVotes, 1)) * 100)}%)</div>
+                <button class="btn-primary" id="shareBtn">${t.copyVerdict}</button>
+              </div>`
+            : `<div class="locked-note">${t.lockedNote}</div>`
+        }
+      `;
+
+      const grid = card.querySelector("#grid");
+      catData.contenders.forEach((c) => {
+        const v = q.votes[c.id] || 0;
+        const pct = totalVotes > 0 ? Math.round((v / totalVotes) * 100) : 0;
+        const isSelected = myPick === c.id;
+        const fallback = avatarUrl(c.name.en);
+
+        const el = document.createElement("div");
+        el.className = "contender" + (isSelected ? " selected" : "");
+        el.innerHTML = `
+          <img class="avatar" src="${c.img || fallback}" alt="${c.name[lang]}" onerror="this.onerror=null;this.src='${fallback}'" />
+          <div class="c-name">${c.name[lang]}</div>
+          <div class="c-sub">${c.sub[lang]}</div>
+          ${
+            hasVoted
+              ? `<div class="c-bar-wrap"><div class="c-bar-fill" style="width:${pct}%"></div></div>
+                 <div class="c-pct">${pct}% (${v})</div>`
+              : `<div class="c-pct" style="color:var(--muted)">${t.tapToVote}</div>`
+          }
+        `;
+        el.onclick = () => castVote(q.id, c.id);
+        grid.appendChild(el);
+      });
+
+      const shareBtn = card.querySelector("#shareBtn");
+      if (shareBtn && leader) {
+        shareBtn.onclick = () => {
+          const picked = catData.contenders.find((x) => x.id === myPick);
+          const text = `⚔️ ${catData.label[lang]} — ${q.title[lang]}\n${picked?.name[lang]} | ${t.currentLeader}: ${leader.name[lang]}`;
+          navigator.clipboard?.writeText(text).then(() => showToast(t.verdictCopied));
+        };
+      }
+
+      battleContainer.innerHTML = "";
+      battleContainer.appendChild(card);
+    }
+
+    langEnBtn.onclick = () => {
+      lang = "en";
+      langEnBtn.classList.add("active");
+      langTaBtn.classList.remove("active");
+      render();
+    };
+
+    langTaBtn.onclick = () => {
+      lang = "ta";
+      langTaBtn.classList.add("active");
+      langEnBtn.classList.remove("active");
+      render();
+    };
+
+    document.getElementById("prevQ").onclick = () => {
+      const len = state[activeCat].questions.length;
+      qIndex = (qIndex - 1 + len) % len;
+      renderBattle();
+    };
+
+    document.getElementById("nextQ").onclick = () => {
+      const len = state[activeCat].questions.length;
+      qIndex = (qIndex + 1) % len;
+      renderBattle();
+    };
+
+    function render() {
+      updateHeader();
+      renderTabs();
+      renderBattle();
+    }
+
+    render();
+  </script>
+</body>
+</html>

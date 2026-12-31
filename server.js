@@ -57,10 +57,10 @@ const DEFAULT_STATE = {
   cinema: {
     label: { en: "TN Cinema", ta: "தமிழ் சினிமா" },
     contenders: [
-      { id: "rajini", name: { en: "Rajinikanth", ta: "ரஜினிகாந்த்" }, sub: { en: "Superstar", ta: "சூப்பர் ஸ்டார்" }, img: "" },
-      { id: "kamal", name: { en: "Kamal Haasan", ta: "கமல்ஹாசன்" }, sub: { en: "Ulaganayagan", ta: "உலகநாயகன்" }, img: "" },
+      { id: "rajini", name: { en: "Rajinikanth", ta: "ரஜினிகாந்த்" }, sub: { en: "Superstar", ta: "சூப்பர் ஸ்டார்" }, img: "/images/rajinikanth.jpg" },
+      { id: "kamal", name: { en: "Kamal Haasan", ta: "கமல்ஹாசன்" }, sub: { en: "Ulaganayagan", ta: "உலகநாயகன்" }, img: "/images/kamal_hassan.jpg" },
       { id: "vijay_c", name: { en: "Thalapathy Vijay", ta: "தளபதி விஜய்" }, sub: { en: "Box Office", ta: "பாக்ஸ் ஆபீஸ்" }, img: "/images/vijay.jpg" },
-      { id: "ajith", name: { en: "Ajith Kumar", ta: "அஜித் குமார்" }, sub: { en: "AK", ta: "ஏ.கே" }, img: "" }
+      { id: "ajith", name: { en: "Ajith Kumar", ta: "அஜித் குமார்" }, sub: { en: "AK", ta: "ஏ.கே" }, img: "/images/ajith.jpg" }
     ],
     questions: [
       {

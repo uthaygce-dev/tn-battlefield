@@ -499,8 +499,8 @@
       }
     };
 
-    const STORAGE_KEY = "tn_battlefield_v2";
-    const VOTED_KEY = "tn_battlefield_voted_v2";
+    const STORAGE_KEY = "tn_battlefield_v5";
+    const VOTED_KEY = "tn_battlefield_voted_v5";
 
     function loadJSON(key) {
       try {
@@ -720,6 +720,16 @@
     }
 
     render();
+    fetch("/api/state")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) {
+          state = data;
+          saveJSON(STORAGE_KEY, state);
+          render();
+        }
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>

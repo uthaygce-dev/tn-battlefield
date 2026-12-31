@@ -200,14 +200,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
+  const cleanUrl = req.url.split("?")[0];
+
+  if (req.method === "GET" && (cleanUrl === "/" || cleanUrl === "/index.html")) {
     const html = fs.readFileSync(HTML_FILE, "utf8");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(html);
   }
 
-  if (req.method === "GET" && req.url.startsWith("/images/")) {
-    const safeName = path.basename(req.url);
+  if (req.method === "GET" && cleanUrl.startsWith("/images/")) {
+    const safeName = path.basename(cleanUrl);
     const imgPath = path.join(__dirname, "images", safeName);
     if (fs.existsSync(imgPath)) {
       const ext = path.extname(safeName).toLowerCase();

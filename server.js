@@ -10,7 +10,7 @@ const DEFAULT_STATE = {
   politics: {
     label: { en: "TN Politics", ta: "தமிழ்நாடு அரசியல்" },
     contenders: [
-      { id: "vijay", name: { en: "Actor Vijay", ta: "நடிகர் விஜய்" }, sub: { en: "TVK", ta: "த.வெ.க" }, img: "/images/vijay.jpg" },
+      { id: "vijay", name: { en: "CM Vijay", ta: "முதல்வர் விஜய்" }, sub: { en: "TVK", ta: "த.வெ.க" }, img: "/images/vijay.jpg" },
       { id: "stalin", name: { en: "M.K. Stalin", ta: "மு.க. ஸ்டாலின்" }, sub: { en: "DMK", ta: "தி.மு.க" }, img: "/images/m.k.stalin.jpg" },
       { id: "udhayanidhi", name: { en: "Udhayanidhi Stalin", ta: "உதயநிதி ஸ்டாலின்" }, sub: { en: "DMK Youth", ta: "தி.மு.க இளைஞரணி" }, img: "/images/udayanidhi.jpg" },
       { id: "eps", name: { en: "EPS", ta: "எடப்பாடி பழனிசாமி" }, sub: { en: "AIADMK", ta: "அ.தி.மு.க" }, img: "/images/eps.jpg" }

@@ -103,7 +103,24 @@ const DEFAULT_STATE = {
   }
 };
 
-function loadState() {
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const REDIS_KEY = "votely_state_v1";
+
+async function loadState() {
+  if (UPSTASH_URL && UPSTASH_TOKEN) {
+    try {
+      const res = await fetch(`${UPSTASH_URL}/get/${REDIS_KEY}`, {
+        headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` }
+      });
+      const json = await res.json();
+      if (json && json.result) {
+        return JSON.parse(json.result);
+      }
+    } catch (e) {
+      console.error("Upstash load error:", e.message);
+    }
+  }
   try {
     if (fs.existsSync(DATA_FILE)) {
       return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
@@ -112,11 +129,30 @@ function loadState() {
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 
-function saveState(state) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
+async function saveState(state) {
+  if (UPSTASH_URL && UPSTASH_TOKEN) {
+    try {
+      await fetch(`${UPSTASH_URL}/set/${REDIS_KEY}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${UPSTASH_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(JSON.stringify(state))
+      });
+    } catch (e) {
+      console.error("Upstash save error:", e.message);
+    }
+  }
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
+  } catch (e) {}
 }
 
-let state = loadState();
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+loadState().then((loaded) => {
+  state = loaded;
+});
 
 const server = http.createServer((req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");

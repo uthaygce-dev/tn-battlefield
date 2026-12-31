@@ -42,6 +42,15 @@ const DEFAULT_STATE = {
           ta: "நேரடி பொது விவாதத்தில் யார் வெற்றி பெறுவார்?"
         },
         votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
+      },
+      {
+        id: "pol_q4",
+        tag: { en: "Daily Battlefield #4", ta: "தினசரி போர்க்களம் #4" },
+        title: {
+          en: "Who has the strongest grassroots & booth-level organization?",
+          ta: "கிராமம் மற்றும் பூத் அளவில் யாருடைய கட்டமைப்பு மிக வலுவானது?"
+        },
+        votes: { vijay: 0, stalin: 0, udhayanidhi: 0, eps: 0 }
       }
     ]
   },
@@ -78,6 +87,15 @@ const DEFAULT_STATE = {
         title: {
           en: "Who takes the boldest acting & filmmaking risks?",
           ta: "நடிப்பிலும் கதைத் தேர்விலும் மிகத் துணிச்சலான முயற்சிகள் எடுப்பவர் யார்?"
+        },
+        votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
+      },
+      {
+        id: "cin_q4",
+        tag: { en: "Daily Battlefield #4", ta: "தினசரி போர்க்களம் #4" },
+        title: {
+          en: "Whose film album & BGM hype breaks the internet every time?",
+          ta: "யாருடைய படத்தின் பாடல்களும் BGM-ம் எப்போதும் இணையத்தைத் தெறிக்கவிடும்?"
         },
         votes: { rajini: 0, kamal: 0, vijay_c: 0, ajith: 0 }
       }
@@ -150,6 +168,17 @@ const server = http.createServer((req, res) => {
     const html = fs.readFileSync(HTML_FILE, "utf8");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(html);
+  }
+
+  if (req.method === "GET" && req.url.startsWith("/images/")) {
+    const safeName = path.basename(req.url);
+    const imgPath = path.join(__dirname, "images", safeName);
+    if (fs.existsSync(imgPath)) {
+      const ext = path.extname(safeName).toLowerCase();
+      const mime = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
+      res.writeHead(200, { "Content-Type": mime });
+      return fs.createReadStream(imgPath).pipe(res);
+    }
   }
 
   res.writeHead(404);
